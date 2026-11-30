@@ -5,6 +5,21 @@ namespace Raylib_Testing
 {
     internal class Program
     {
+        private static float inRadians(float angleDegree)
+        {
+            return angleDegree * (MathF.PI / 180f);
+        }
+        
+        private static float getX(float angleDeg)
+        {
+            return MathF.Sin(inRadians(angleDeg));
+        }
+
+        private static float getZ(float angleDeg)
+        {
+            return MathF.Cos(inRadians(angleDeg));
+        }
+
         static void Main(string[] args)
         {
             Raylib.InitWindow(800, 600, "3D Sandbox");
@@ -24,7 +39,9 @@ namespace Raylib_Testing
             Vector3 cube3Position = new Vector3(0, 1, 2);
 
             Vector3 spherePosition = new Vector3(1, 1, -1);
+            
             const float moveMult = 1.1F;
+            float CurAngleDegrees = 0f;
 
             while (!Raylib.WindowShouldClose())
             {
@@ -52,6 +69,11 @@ namespace Raylib_Testing
                 {
                     cubePosition.Z += moveMult * Raylib.GetFrameTime();
                 }
+
+                CurAngleDegrees = (CurAngleDegrees + 1f) % 360f;
+                var camX = getX(CurAngleDegrees) * 6f;
+                var camZ = getZ(CurAngleDegrees) * 6f;
+                camera.Position = new Vector3(camX, 4, camZ);
 
                 Raylib.DrawCube(cubePosition, 2, 2, 2, Color.Red);
                 Raylib.DrawCube(cube2Position, 2, 2, 2, Color.Blue);
