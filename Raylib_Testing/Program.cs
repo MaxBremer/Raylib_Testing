@@ -54,6 +54,22 @@ namespace Raylib_Testing
             return new BoundingBox(cornerOne, cornerTwo);
         }
 
+        private static void InitializeGridWorldBoundingBoxes()
+        {
+            for (int i = 0; i < gridHeight; i++)
+            {
+                for (int j = 0; j < gridWidth; j++)
+                {
+                    if (wallGrid[i, j] != 0)
+                    {
+                        Vector3 wallPos = new Vector3(i * 2f, 1, j * 2f);
+                        wallPos = wallPos + gridOffset;
+                        Walls.Add(boundingBoxOfCube(wallPos, 2, 2, 2));
+                    }
+                }
+            }
+        }
+
         static Vector3 cubePosition = new Vector3(0, 1, 0);
         static float moveMult = 1.1F;
         static float CurAngleDegrees = 0f;
@@ -79,20 +95,7 @@ namespace Raylib_Testing
             float CurAngleDegrees = 0f;
 
             if (Lessons["6 grid collision"].active)
-            {
-                for (int i = 0; i < gridHeight; i++)
-                {
-                    for (int j = 0; j < gridWidth; j++)
-                    {
-                        if (wallGrid[i, j] != 0)
-                        {
-                            Vector3 wallPos = new Vector3(i * 2f, 1, j * 2f);
-                            wallPos = wallPos + gridOffset;
-                            Walls.Add(boundingBoxOfCube(wallPos, 2, 2, 2));
-                        }
-                    }
-                }
-            }
+                InitializeGridWorldBoundingBoxes();
 
             while (!Raylib.WindowShouldClose())
             {
