@@ -7,12 +7,25 @@ namespace Raylib_Testing
     {
         private static Dictionary<string, (bool active, Action action)> Lessons = new()
         {
-            {"1 extra shapes", (true, ExtraShapes) },
+            {"1 extra shapes", (false, ExtraShapes) },
             {"2 movable cube", (true, MovableCube) },
             {"3 orbiting cam", (false, OrbitingCamera) },
             {"4 third person cam", (true, ThirdPersonCam) },
             {"EX: sprint", (true, SprintButton) },
+            {"5 grid world", (true, GridWorld) },
         };
+
+        static int gridWidth = 5;
+        static int gridHeight = 5;
+
+        private static int[,] wallGrid = 
+        {
+            {1,1,1,1,1 },
+            {1,0,1,0,1 },
+            {1,0,0,0,1 },
+            {1,1,0,0,0 },
+            {1,1,1,1,1 }
+        }; 
 
         private static float inRadians(float angleDegree)
         {
@@ -34,6 +47,7 @@ namespace Raylib_Testing
         static float CurAngleDegrees = 0f;
         static Camera3D camera;
         static Vector3 cubeCameraOffset = new Vector3(6, 4, 6);
+        static Vector3 gridOffset = new Vector3(-4, 0, -4);
 
 
         static void Main(string[] args)
@@ -145,6 +159,22 @@ namespace Raylib_Testing
                 moveMult = 1.1f;
             }
 
+        }
+
+        static void GridWorld()
+        {
+            for (int i = 0; i < gridHeight; i++)
+            {
+                for (int j = 0; j < gridWidth; j++)
+                {
+                    if (wallGrid[i,j] != 0)
+                    {
+                        Vector3 wallPos = new Vector3(i * 2f, 1, j * 2f);
+                        wallPos = wallPos + gridOffset;
+                        Raylib.DrawCube(wallPos, 2, 2, 2, Color.Black);
+                    }
+                }
+            }
         }
     }
 }
