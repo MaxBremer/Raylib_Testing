@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Raylib_Testing": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
