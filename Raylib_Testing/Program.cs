@@ -8,8 +8,10 @@ namespace Raylib_Testing
         private static Dictionary<string, (bool active, Action action)> Lessons = new()
         {
             {"1 extra shapes", (true, ExtraShapes) },
-            {"2 movable cube", (false, MovableCube) },
-            {"3 orbiting cam", (true, OrbitingCamera) },
+            {"2 movable cube", (true, MovableCube) },
+            {"3 orbiting cam", (false, OrbitingCamera) },
+            {"4 third person cam", (true, ThirdPersonCam) },
+            {"EX: sprint", (true, SprintButton) },
         };
 
         private static float inRadians(float angleDegree)
@@ -28,9 +30,11 @@ namespace Raylib_Testing
         }
 
         static Vector3 cubePosition = new Vector3(0, 1, 0);
-        const float moveMult = 1.1F;
+        static float moveMult = 1.1F;
         static float CurAngleDegrees = 0f;
         static Camera3D camera;
+        static Vector3 cubeCameraOffset = new Vector3(6, 4, 6);
+
 
         static void Main(string[] args)
         {
@@ -122,6 +126,25 @@ namespace Raylib_Testing
             var camX = getX(CurAngleDegrees) * 6f;
             var camZ = getZ(CurAngleDegrees) * 6f;
             camera.Position = new Vector3(camX, 4, camZ);
+        }
+
+        static void ThirdPersonCam()
+        {
+            camera.Position = cubePosition + cubeCameraOffset;
+            camera.Target = cubePosition;
+        }
+
+        static void SprintButton()
+        {
+            if (Raylib.IsKeyDown(KeyboardKey.LeftShift))
+            {
+                moveMult = 2.5f;
+            }
+            else
+            {
+                moveMult = 1.1f;
+            }
+
         }
     }
 }
