@@ -161,6 +161,7 @@ namespace Raylib_Testing
             {
                 movementOffset.Z += moveMult * Raylib.GetFrameTime();
             }
+
             if(Lessons["6 grid collision"].active)
             {
                 var potentialPosition = cubePosition + movementOffset;
