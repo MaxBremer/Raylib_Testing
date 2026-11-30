@@ -124,11 +124,11 @@ namespace Raylib_Testing
             {
                 cubePosition.X -= moveMult * Raylib.GetFrameTime();
             }
-            if (Raylib.IsKeyDown(KeyboardKey.A))
+            if (Raylib.IsKeyDown(KeyboardKey.D))
             {
                 cubePosition.Z -= moveMult * Raylib.GetFrameTime();
             }
-            else if (Raylib.IsKeyDown(KeyboardKey.D))
+            else if (Raylib.IsKeyDown(KeyboardKey.A))
             {
                 cubePosition.Z += moveMult * Raylib.GetFrameTime();
             }
