@@ -13,14 +13,18 @@ namespace Raylib_Testing
             {"4 third person cam", (true, ThirdPersonCam) },
             {"EX: sprint", (true, SprintButton) },
             {"5 grid world", (true, GridWorld) },
+            {"6 grid collision", (true, EMPTY) },
         };
+
+        private static List<BoundingBox> Walls = new();
 
         static int gridWidth = 5;
         static int gridHeight = 5;
+        static float collisionEasing = 0.95f;
 
         private static int[,] wallGrid = 
         {
-            {1,1,1,1,1 },
+            {1,0,0,0,1 },
             {1,0,1,0,1 },
             {1,0,0,0,1 },
             {1,1,0,0,0 },
@@ -40,6 +44,14 @@ namespace Raylib_Testing
         private static float getZ(float angleDeg)
         {
             return MathF.Cos(inRadians(angleDeg));
+        }
+
+        private static BoundingBox boundingBoxOfCube(Vector3 cubePos, float width, float height, float length)
+        {
+            Vector3 cubeOffset = new Vector3(width / 2, height / 2, length / 2);
+            Vector3 cornerOne = cubePos - cubeOffset;
+            Vector3 cornerTwo = cubePos + cubeOffset;
+            return new BoundingBox(cornerOne, cornerTwo);
         }
 
         static Vector3 cubePosition = new Vector3(0, 1, 0);
@@ -65,6 +77,22 @@ namespace Raylib_Testing
             };
 
             float CurAngleDegrees = 0f;
+
+            if (Lessons["6 grid collision"].active)
+            {
+                for (int i = 0; i < gridHeight; i++)
+                {
+                    for (int j = 0; j < gridWidth; j++)
+                    {
+                        if (wallGrid[i, j] != 0)
+                        {
+                            Vector3 wallPos = new Vector3(i * 2f, 1, j * 2f);
+                            wallPos = wallPos + gridOffset;
+                            Walls.Add(boundingBoxOfCube(wallPos, 2, 2, 2));
+                        }
+                    }
+                }
+            }
 
             while (!Raylib.WindowShouldClose())
             {
@@ -98,7 +126,7 @@ namespace Raylib_Testing
 
             Raylib.CloseWindow();
         }
-
+        static void EMPTY() { }
         static void ExtraShapes()
         {
             Vector3 cube2Position = new Vector3(0, 3, 0);
@@ -116,22 +144,35 @@ namespace Raylib_Testing
 
         static void MovableCube()
         {
+            Vector3 movementOffset = new Vector3(0, 0, 0);
             if (Raylib.IsKeyDown(KeyboardKey.S))
             {
-                cubePosition.X += moveMult * Raylib.GetFrameTime();
+                movementOffset.X += moveMult * Raylib.GetFrameTime();
             }
             else if (Raylib.IsKeyDown(KeyboardKey.W))
             {
-                cubePosition.X -= moveMult * Raylib.GetFrameTime();
+                movementOffset.X -= moveMult * Raylib.GetFrameTime();
             }
             if (Raylib.IsKeyDown(KeyboardKey.D))
             {
-                cubePosition.Z -= moveMult * Raylib.GetFrameTime();
+                movementOffset.Z -= moveMult * Raylib.GetFrameTime();
             }
             else if (Raylib.IsKeyDown(KeyboardKey.A))
             {
-                cubePosition.Z += moveMult * Raylib.GetFrameTime();
+                movementOffset.Z += moveMult * Raylib.GetFrameTime();
             }
+            if(Lessons["6 grid collision"].active)
+            {
+                var potentialPosition = cubePosition + movementOffset;
+                var playerBB = boundingBoxOfCube(potentialPosition, 2 * collisionEasing, 2 * collisionEasing, 2 * collisionEasing);
+                foreach (var bb in Walls)
+                {
+                    if (Raylib.CheckCollisionBoxes(playerBB, bb))
+                        return;
+                }
+            }
+
+            cubePosition += movementOffset;
         }
 
         static void OrbitingCamera()
