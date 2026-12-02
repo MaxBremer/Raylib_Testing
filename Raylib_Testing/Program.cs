@@ -46,6 +46,11 @@ namespace Raylib_Testing
             return MathF.Cos(inRadians(angleDeg));
         }
 
+        private static bool lessonActive(string lesson)
+        {
+            return Lessons.ContainsKey(lesson) && Lessons[lesson].active;
+        }
+
         private static BoundingBox boundingBoxOfCube(Vector3 cubePos, float sideLen)
         {
             Vector3 cubeOffset = new Vector3(sideLen / 2, sideLen / 2, sideLen / 2);
@@ -94,7 +99,7 @@ namespace Raylib_Testing
 
             float CurAngleDegrees = 0f;
 
-            if (Lessons["6 grid collision"].active)
+            if (lessonActive("6 grid collision"))
                 InitializeGridWorldBoundingBoxes();
 
             while (!Raylib.WindowShouldClose())
@@ -165,7 +170,7 @@ namespace Raylib_Testing
                 movementOffset.Z += moveMult * Raylib.GetFrameTime();
             }
 
-            if(Lessons["6 grid collision"].active)
+            if(lessonActive("6 grid collision"))
             {
                 var potentialPosition = cubePosition + movementOffset;
                 var playerBB = boundingBoxOfCube(potentialPosition, 2 * collisionEasing);
