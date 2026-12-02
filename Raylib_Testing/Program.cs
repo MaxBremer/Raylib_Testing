@@ -46,9 +46,9 @@ namespace Raylib_Testing
             return MathF.Cos(inRadians(angleDeg));
         }
 
-        private static BoundingBox boundingBoxOfCube(Vector3 cubePos, float width, float height, float length)
+        private static BoundingBox boundingBoxOfCube(Vector3 cubePos, float sideLen)
         {
-            Vector3 cubeOffset = new Vector3(width / 2, height / 2, length / 2);
+            Vector3 cubeOffset = new Vector3(sideLen / 2, sideLen / 2, sideLen / 2);
             Vector3 cornerOne = cubePos - cubeOffset;
             Vector3 cornerTwo = cubePos + cubeOffset;
             return new BoundingBox(cornerOne, cornerTwo);
@@ -64,7 +64,7 @@ namespace Raylib_Testing
                     {
                         Vector3 wallPos = new Vector3(i * 2f, 1, j * 2f);
                         wallPos = wallPos + gridOffset;
-                        Walls.Add(boundingBoxOfCube(wallPos, 2, 2, 2));
+                        Walls.Add(boundingBoxOfCube(wallPos, 2));
                     }
                 }
             }
@@ -168,7 +168,7 @@ namespace Raylib_Testing
             if(Lessons["6 grid collision"].active)
             {
                 var potentialPosition = cubePosition + movementOffset;
-                var playerBB = boundingBoxOfCube(potentialPosition, 2 * collisionEasing, 2 * collisionEasing, 2 * collisionEasing);
+                var playerBB = boundingBoxOfCube(potentialPosition, 2 * collisionEasing);
                 foreach (var bb in Walls)
                 {
                     if (Raylib.CheckCollisionBoxes(playerBB, bb))
