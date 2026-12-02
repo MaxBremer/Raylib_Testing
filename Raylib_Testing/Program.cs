@@ -60,7 +60,7 @@ namespace Raylib_Testing
             return new BoundingBox(cornerOne, cornerTwo);
         }
 
-        private static CubeObj? MouseCube()
+        private static CubeObj? MouseWallCube()
         {
             var mRay = Raylib.GetScreenToWorldRay(Raylib.GetMousePosition(), camera);
             var options = new List<(RayCollision collision, CubeObj option)>();
@@ -121,6 +121,8 @@ namespace Raylib_Testing
 
             if (lessonActive("5 + 6 grid world + collision"))
                 InitializeGrid();
+            Model model = Raylib.LoadModel("assets/61-low_poly_tree/low_poly_tree/Lowpoly_tree_sample.obj");
+            Vector3 modelOffset = new Vector3(0, -1, 0);
 
             while (!Raylib.WindowShouldClose())
             {
@@ -133,7 +135,7 @@ namespace Raylib_Testing
 
                 Raylib.BeginMode3D(camera);
 
-                Raylib.DrawCube(cubePosition, 2, 2, 2, Color.Red);
+                //Raylib.DrawCube(cubePosition, 2, 2, 2, Color.Red);
                 Raylib.DrawCubeWires(cubePosition, 2, 2, 2, Color.Maroon);
 
                 foreach (var L in Lessons.Values)
@@ -141,6 +143,8 @@ namespace Raylib_Testing
                     if (L.active)
                         L.action();
                 }
+
+                Raylib.DrawModel(model, cubePosition + modelOffset, 0.1f, Color.White);
 
                 Raylib.DrawGrid(10, 1.0f);
 
@@ -151,7 +155,7 @@ namespace Raylib_Testing
 
                 Raylib.EndDrawing();
             }
-
+            Raylib.UnloadModel(model);
             Raylib.CloseWindow();
         }
         static void EMPTY() { }
@@ -241,7 +245,7 @@ namespace Raylib_Testing
 
         static void DoMouseCubeSelect()
         {
-            var mCube = MouseCube();
+            var mCube = MouseWallCube();
             if(mCube == null && curMouseCube != null)
             {
                 curMouseCube.SetColor(Color.Black);
