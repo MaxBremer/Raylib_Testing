@@ -237,18 +237,6 @@ namespace Raylib_Testing
             {
                 Raylib.DrawCube(w.Position, 2, 2, 2, w.Color);
             }
-            /*for (int i = 0; i < gridHeight; i++)
-            {
-                for (int j = 0; j < gridWidth; j++)
-                {
-                    if (wallGrid[i,j] != 0)
-                    {
-                        Vector3 wallPos = new Vector3(i * 2f, 1, j * 2f);
-                        wallPos = wallPos + gridOffset;
-                        Raylib.DrawCube(wallPos, 2, 2, 2, Color.Black);
-                    }
-                }
-            }*/
         }
 
         static void DoMouseCubeSelect()
