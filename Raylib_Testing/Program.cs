@@ -12,11 +12,12 @@ namespace Raylib_Testing
             {"3 orbiting cam", (false, OrbitingCamera) },
             {"4 third person cam", (true, ThirdPersonCam) },
             {"EX: sprint", (true, SprintButton) },
-            {"5 grid world", (true, GridWorld) },
-            {"6 grid collision", (true, EMPTY) },
+            {"5 + 6 grid world + collision", (true, GridWorld) },
+            {"7 mouse cube select", (true, DoMouseCubeSelect) },
         };
 
-        private static List<BoundingBox> Walls = new();
+        //private static List<BoundingBox> Walls = new();
+        private static List<CubeObj> Walls = new();
 
         static int gridWidth = 5;
         static int gridHeight = 5;
@@ -59,7 +60,23 @@ namespace Raylib_Testing
             return new BoundingBox(cornerOne, cornerTwo);
         }
 
-        private static void InitializeGridWorldBoundingBoxes()
+        private static CubeObj? MouseCube()
+        {
+            var mRay = Raylib.GetScreenToWorldRay(Raylib.GetMousePosition(), camera);
+            var options = new List<(RayCollision collision, CubeObj option)>();
+            foreach (var cube in Walls)
+            {
+                RayCollision coll = Raylib.GetRayCollisionBox(mRay, cube.Bounds);
+                if (coll.Hit)
+                    options.Add((coll, cube));
+            }
+            if (options.Any())
+                return options.MinBy(x => x.collision.Distance).option;
+            else
+                return null;
+        }
+
+        private static void InitializeGrid()
         {
             for (int i = 0; i < gridHeight; i++)
             {
@@ -69,7 +86,9 @@ namespace Raylib_Testing
                     {
                         Vector3 wallPos = new Vector3(i * 2f, 1, j * 2f);
                         wallPos = wallPos + gridOffset;
-                        Walls.Add(boundingBoxOfCube(wallPos, 2));
+                        var bb = boundingBoxOfCube(wallPos, 2);
+                        var c = Color.Black;
+                        Walls.Add(new CubeObj(wallPos, bb, c));
                     }
                 }
             }
@@ -81,12 +100,13 @@ namespace Raylib_Testing
         static Camera3D camera;
         static Vector3 cubeCameraOffset = new Vector3(6, 4, 6);
         static Vector3 gridOffset = new Vector3(-4, 0, -4);
+        static CubeObj? curMouseCube = null;
 
 
         static void Main(string[] args)
         {
             Raylib.InitWindow(800, 600, "3D Sandbox");
-            Raylib.SetTargetFPS(60);
+            Raylib.SetTargetFPS(60); 
 
             camera = new Camera3D
             {
@@ -99,8 +119,8 @@ namespace Raylib_Testing
 
             float CurAngleDegrees = 0f;
 
-            if (lessonActive("6 grid collision"))
-                InitializeGridWorldBoundingBoxes();
+            if (lessonActive("5 + 6 grid world + collision"))
+                InitializeGrid();
 
             while (!Raylib.WindowShouldClose())
             {
@@ -170,13 +190,13 @@ namespace Raylib_Testing
                 movementOffset.Z += moveMult * Raylib.GetFrameTime();
             }
 
-            if(lessonActive("6 grid collision"))
+            if(lessonActive("5 + 6 grid world + collision"))
             {
                 var potentialPosition = cubePosition + movementOffset;
                 var playerBB = boundingBoxOfCube(potentialPosition, 2 * collisionEasing);
-                foreach (var bb in Walls)
+                foreach (var bbObj in Walls)
                 {
-                    if (Raylib.CheckCollisionBoxes(playerBB, bb))
+                    if (Raylib.CheckCollisionBoxes(playerBB, bbObj.Bounds))
                         return;
                 }
             }
@@ -213,7 +233,11 @@ namespace Raylib_Testing
 
         static void GridWorld()
         {
-            for (int i = 0; i < gridHeight; i++)
+            foreach (var w in Walls)
+            {
+                Raylib.DrawCube(w.Position, 2, 2, 2, w.Color);
+            }
+            /*for (int i = 0; i < gridHeight; i++)
             {
                 for (int j = 0; j < gridWidth; j++)
                 {
@@ -224,6 +248,22 @@ namespace Raylib_Testing
                         Raylib.DrawCube(wallPos, 2, 2, 2, Color.Black);
                     }
                 }
+            }*/
+        }
+
+        static void DoMouseCubeSelect()
+        {
+            var mCube = MouseCube();
+            if(mCube == null && curMouseCube != null)
+            {
+                curMouseCube.SetColor(Color.Black);
+                curMouseCube = null;
+            }else if(mCube != null)
+            {
+                if (curMouseCube != null)
+                    curMouseCube.SetColor(Color.Black);
+                mCube.SetColor(Color.Green);
+                curMouseCube = mCube;
             }
         }
     }
